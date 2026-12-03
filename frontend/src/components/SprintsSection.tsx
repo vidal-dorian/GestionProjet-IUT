@@ -1,6 +1,6 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { ApiError } from "../api/projects";
-import { createSprint, listSprints, type Sprint, updateSprint } from "../api/sprints";
+import { createSprint, deleteSprint, listSprints, type Sprint, updateSprint } from "../api/sprints";
 
 interface Props {
   projectId: number;
@@ -19,6 +19,7 @@ export default function SprintsSection({ projectId }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   function loadSprints() {
     return listSprints(projectId).then(setSprints);
@@ -85,6 +86,26 @@ export default function SprintsSection({ projectId }: Props) {
     }
   }
 
+  async function handleDelete(sprint: Sprint) {
+    const confirmed = window.confirm(
+      `Supprimer « ${sprint.name} » ? Les heures et comptes-rendus rattachés sont conservés mais ne seront plus ` +
+        "associés à aucun sprint, et les rôles attribués pour ce sprint seront perdus. Cette action est irréversible.",
+    );
+    if (!confirmed) return;
+    setError(null);
+    setWarning(null);
+    setDeletingId(sprint.id);
+    try {
+      await deleteSprint(projectId, sprint.id);
+      if (editingId === sprint.id) resetForm();
+      setSprints((current) => current?.filter((s) => s.id !== sprint.id) ?? current);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Impossible de supprimer ce sprint pour le moment.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   return (
     <section className="chart-section">
       <h2>Sprints</h2>
@@ -139,6 +160,15 @@ export default function SprintsSection({ projectId }: Props) {
                 aria-label={`Modifier ${sprint.name}`}
               >
                 {editingId === sprint.id ? "En cours de modification" : "Modifier"}
+              </button>
+              <button
+                type="button"
+                className="link-button"
+                onClick={() => handleDelete(sprint)}
+                disabled={submitting || deletingId !== null}
+                aria-label={`Supprimer ${sprint.name}`}
+              >
+                {deletingId === sprint.id ? "Suppression..." : "Supprimer"}
               </button>
             </li>
           ))}

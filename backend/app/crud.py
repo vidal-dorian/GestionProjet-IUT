@@ -206,6 +206,20 @@ def update_sprint(db: Session, db_sprint: models.Sprint, sprint: schemas.SprintC
     return db_sprint
 
 
+def delete_sprint(db: Session, db_sprint: models.Sprint) -> None:
+    """Supprime un sprint en conservant les heures et comptes-rendus qui y
+    étaient rattachés : ils sont simplement détachés. On ne s'en remet pas au
+    ON DELETE SET NULL de la base : time_entries.sprint_id a pu être ajoutée
+    en production par sync_missing_columns, qui ne crée pas la clé étrangère.
+    Les attributions de rôles du sprint, elles, sont supprimées (cascade)."""
+    for model in (models.TimeEntry, models.MeetingReport):
+        db.query(model).filter(model.sprint_id == db_sprint.id).update(
+            {model.sprint_id: None}, synchronize_session=False
+        )
+    db.delete(db_sprint)
+    db.commit()
+
+
 def list_categories(db: Session, project_id: int) -> list[models.Category]:
     return (
         db.query(models.Category)
