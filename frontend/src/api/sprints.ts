@@ -95,6 +95,19 @@ export function updateSprint(
   }).then((res) => handleResponse<SprintWriteResult>(res));
 }
 
+export function deleteSprint(projectId: number | string, sprintId: number | string): Promise<void> {
+  return fetch(`${API_URL}/api/projects/${projectId}/sprints/${sprintId}`, {
+    method: "DELETE",
+    credentials: "include",
+    headers: devAuthHeaders(),
+  }).then(async (res) => {
+    if (!res.ok) {
+      const body = await res.json().catch(() => null);
+      throw new ApiError(res.status, extractErrorMessage(body?.detail, res.status));
+    }
+  });
+}
+
 export function getSprintBurndown(
   projectId: number | string,
   sprintId: number | string,
