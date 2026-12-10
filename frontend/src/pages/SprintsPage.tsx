@@ -266,7 +266,7 @@ export default function SprintsPage() {
                         } pour 0)`}
                     </p>
                     <BurndownChart ideal={burndown.ideal} actual={burndown.actual} totalPoints={burndown.total_points} />
-                    <BurndownClosureTable projectId={projectId!} issues={burndown.issues} onChanged={reloadBurndown} />
+                    <BurndownClosureTable projectId={projectId!} issues={burndown.issues} sprint={burndown.sprint} onChanged={reloadBurndown} />
                   </>
                 )}
               </section>
