@@ -2035,3 +2035,12 @@ body.has-drawer-open {
   outline: 2px solid var(--ink);
   outline-offset: 1px;
 }
+
+/* Date de clôture hors des bornes du sprint : la courbe l'ignore. */
+.closure-warning {
+  margin: 0.35rem 0 0;
+  max-width: 28rem;
+  font-size: 0.8rem;
+  white-space: normal;
+  color: var(--status-warning-ink);
+}
